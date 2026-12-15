@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#dadada">
-<meta name="description" content="THE DAD. Сайт в разработке.">
+<meta name="description" content="THE DAD. Сайт в разработке. Разработка и поддержка сайтов, приложений и интерактивных сцен.">
 <link rel="canonical" href="https://thedad.ru/">
 <title>THE DAD. | Сайт в разработке</title>
 <style>
@@ -20,6 +20,18 @@ p{font-size:clamp(22px,2.4vw,36px);font-weight:650;line-height:1.22;letter-spaci
 figure{min-width:0}
 img{display:block;width:100%;height:auto;aspect-ratio:1.5;object-fit:cover;filter:saturate(.18);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 90%,transparent),linear-gradient(0deg,transparent,#000 9%,#000 90%,transparent);mask-composite:intersect}
 @media(max-width:760px){.shell{width:calc(100% - 36px)}.mast{min-height:62px}.hero{min-height:0;grid-template-columns:1fr;padding-block:46px 31px;gap:19px}h1{font-size:clamp(55px,16.4vw,128px);letter-spacing:-.074em;word-spacing:.03em}h1 br{display:none}img{max-height:52vh}}
+
+.contact{margin-top:25px}
+.contact button,.contact a{display:inline-flex;align-items:center;min-height:46px;padding:0 17px;border:1px solid #161715;background:#161715;color:#fff;font:700 15px Arial,Helvetica,sans-serif;text-decoration:none;cursor:pointer}
+.contact button:hover,.contact a:hover{background:#343434}
+.contact button:focus-visible,.contact a:focus-visible{outline:2px solid #161715;outline-offset:4px}
+.contact .offer{font-size:clamp(14px,1.15vw,17px);max-width:29ch;font-weight:400;line-height:1.42;letter-spacing:0;margin-top:11px;color:#383838}
+dialog{width:min(390px,calc(100% - 36px));border:1px solid #161715;background:#dadada;color:#161715;padding:24px}
+dialog::backdrop{background:#0009}
+dialog h2{font-size:30px;letter-spacing:-.055em;margin:0 0 15px}
+dialog .contact{margin:0;display:flex;gap:8px;flex-wrap:wrap}
+dialog .contact button{background:transparent;color:#161715}
+@media(max-width:760px){.contact{margin-top:20px}}
 </style>
 </head>
 <body>
@@ -28,8 +40,11 @@ img{display:block;width:100%;height:auto;aspect-ratio:1.5;object-fit:cover;filte
 <div class="hero-copy">
 <h1 id="title">THE<br> DAD.</h1>
 <p>Сайт в разработке.</p>
+<div class="contact"><button type="button" id="open-contact" aria-haspopup="dialog" aria-describedby="offer">Связаться</button><p class="offer" id="offer">Разработка и поддержка сайтов, приложений и интерактивных сцен.</p></div>
 </div>
 <figure><img src="tech-hero.webp" width="1536" height="1024" alt="Монитор с проволочной сеткой трёхмерного ландшафта"></figure>
 </main>
+<dialog id="contact" aria-labelledby="contact-title"><h2 id="contact-title">Связаться</h2><div class="contact"><a id="write-mail">Написать на почту</a><form method="dialog"><button type="submit">Закрыть</button></form></div></dialog>
+<script>const openContact=document.querySelector("#open-contact");const contact=document.querySelector("#contact");openContact.addEventListener("click",()=>{document.querySelector("#write-mail").href="mailto:"+["knyazevmi","gmail.com"].join("@");contact.showModal()});contact.addEventListener("close",()=>openContact.focus());</script>
 </body>
 </html>
