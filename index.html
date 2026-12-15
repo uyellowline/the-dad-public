@@ -32,6 +32,18 @@ dialog h2{font-size:30px;letter-spacing:-.055em;margin:0 0 15px}
 dialog .contact{margin:0;display:flex;gap:8px;flex-wrap:wrap}
 dialog .contact button{background:transparent;color:#161715}
 @media(max-width:760px){.contact{margin-top:20px}}
+.monitor{display:block;position:relative;width:100%;padding:0;border:0;background:none;cursor:pointer;perspective:1000px;color:#161715}
+.monitor:focus-visible{outline:2px solid #161715;outline-offset:3px}
+.monitor-frame{display:block;position:relative;overflow:hidden;transform:rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));transition:transform 230ms ease-out;isolation:isolate}
+.monitor-frame::before,.monitor-frame::after{content:"";position:absolute;inset:0;z-index:1;background:url("tech-hero.webp") center/cover;pointer-events:none;opacity:0;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 90%,transparent)}
+.monitor[data-signal="sync"] .monitor-frame::before{animation:band-a 320ms steps(2,end) both}
+.monitor[data-signal="sync"] .monitor-frame::after{animation:band-b 320ms steps(2,end) both}
+@keyframes band-a{0%,100%{opacity:0}16%,58%{opacity:.87;clip-path:inset(44% 14% 49% 14%);transform:translateX(6px)}}
+@keyframes band-b{0%,100%{opacity:0}33%,68%{opacity:.64;clip-path:inset(53% 14% 42% 14%);transform:translateX(-4px)}}
+.monitor-status{display:none;position:absolute;z-index:2;right:11%;bottom:10%;padding:5px 8px;background:#1a1a1a;color:#fff;font:12px/1.15 monospace}
+.monitor[data-signal="sync"] .monitor-status,.monitor[data-signal="ready"] .monitor-status{display:block}
+@media(prefers-reduced-motion:reduce){.monitor-frame{transition:none;transform:none}.monitor-frame::before,.monitor-frame::after{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -42,9 +54,9 @@ dialog .contact button{background:transparent;color:#161715}
 <p>Сайт в разработке.</p>
 <div class="contact"><button type="button" id="open-contact" aria-haspopup="dialog" aria-describedby="offer">Связаться</button><p class="offer" id="offer">Разработка и поддержка сайтов, приложений и интерактивных сцен.</p></div>
 </div>
-<figure><img src="tech-hero.webp" width="1536" height="1024" alt="Монитор с проволочной сеткой трёхмерного ландшафта"></figure>
+<figure><button type="button" class="monitor" id="monitor" aria-label="Проверить сигнал монитора"><span class="monitor-frame"><img src="tech-hero.webp" width="1536" height="1024" alt="Монитор с проволочной сеткой трёхмерного ландшафта"><span class="monitor-status" aria-hidden="true">Сигнал восстановлен</span></span></button></figure>
 </main>
 <dialog id="contact" aria-labelledby="contact-title"><h2 id="contact-title">Связаться</h2><div class="contact"><a id="write-mail">Написать на почту</a><form method="dialog"><button type="submit">Закрыть</button></form></div></dialog>
-<script>const openContact=document.querySelector("#open-contact");const contact=document.querySelector("#contact");openContact.addEventListener("click",()=>{document.querySelector("#write-mail").href="mailto:"+["knyazevmi","gmail.com"].join("@");contact.showModal()});contact.addEventListener("close",()=>openContact.focus());</script>
+<script>const openContact=document.querySelector("#open-contact");const contact=document.querySelector("#contact");openContact.addEventListener("click",()=>{document.querySelector("#write-mail").href="mailto:"+["knyazevmi","gmail.com"].join("@");contact.showModal()});contact.addEventListener("close",()=>openContact.focus());const m=document.querySelector("#monitor"),motion=matchMedia("(prefers-reduced-motion: reduce)"),fine=matchMedia("(pointer:fine)");let settle,clear;m.addEventListener("pointermove",e=>{if(motion.matches||!fine.matches||e.pointerType==="touch")return;const r=m.getBoundingClientRect();m.style.setProperty("--tilt-y",((e.clientX-r.left)/r.width-.5)*6+"deg");m.style.setProperty("--tilt-x",(.5-(e.clientY-r.top)/r.height)*4+"deg")});function neutral(){m.style.removeProperty("--tilt-x");m.style.removeProperty("--tilt-y")}m.addEventListener("pointerleave",neutral);motion.addEventListener("change",neutral);m.addEventListener("click",()=>{clearTimeout(settle);clearTimeout(clear);const status=m.querySelector(".monitor-status");if(motion.matches){m.dataset.signal="ready";status.textContent="Сигнал в норме"}else{m.dataset.signal="sync";status.textContent="Синхронизация…";settle=setTimeout(()=>{m.dataset.signal="ready";status.textContent="Сигнал восстановлен"},320)}clear=setTimeout(()=>{delete m.dataset.signal},1250)});</script>
 </body>
 </html>
