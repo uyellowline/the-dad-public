@@ -1,6 +1,15 @@
 'use strict';
 const q=s=>document.querySelector(s), form=q('#login'), section=q('#private'), gate=q('#gate'), pane=q('iframe'), status=q('#error'), submit=form.querySelector('button');
 let active=null, data=null;
+const studioSections = /\/preview\/studio\/(?:index\.html)?$/.test(location.pathname) ? new Map([
+  ['#work', 'игровая сцена в Unreal'], ['#web-work', 'веб-симуляция'],
+  ['#cover-ue', 'свет до и после'], ['#cover-web', 'веб-симуляция'], ['#services', 'услуги'], ['#contact', 'контакт']
+]) : new Map();
+const originalPrompt=gate.querySelector('h1 + p').textContent;
+function studioTarget(){return studioSections.has(location.hash)?location.hash:'';}
+function showDestination(){const target=studioTarget();gate.querySelector('h1 + p').textContent=target?originalPrompt+' · После входа: '+studioSections.get(target):originalPrompt;}
+showDestination();
+addEventListener('hashchange',()=>{showDestination();if(active)pane.src=active+studioTarget();});
 form.addEventListener('submit',async e=>{
   e.preventDefault(); if(submit.disabled)return;
   if(!globalThis.crypto?.subtle){status.textContent='Открой эту страницу по HTTPS.';return;}
@@ -12,7 +21,7 @@ form.addEventListener('submit',async e=>{
     const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:data.subarray(0,16),iterations:600000},seed,{name:'AES-GCM',length:256},false,['decrypt']);
     const plaintext=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(16,28)},key,data.subarray(28));
     active=URL.createObjectURL(new Blob([plaintext],{type:'text/html;charset=utf-8'}));
-    pane.src=active; form.reset(); status.textContent=''; gate.hidden=true; section.hidden=false; q('#lock').focus();
+    form.reset(); status.textContent=''; gate.hidden=true; section.hidden=false; pane.src=active+studioTarget(); q('#lock').focus({preventScroll:true});
   }catch(err){status.textContent=err.message==='load'||!data?'Не удалось загрузить просмотр. Попробуй ещё раз.':'Неверный логин или пароль.';}
   finally{secret.fill(0);submit.disabled=false;}
 });
